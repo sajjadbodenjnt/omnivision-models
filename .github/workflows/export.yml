@@ -1,0 +1,21 @@
+name: Export poultry ONNX
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install "transformers<5" onnx
+      - run: python export_poultry.py
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: OmniVisionChat poultry disease classifier
+          body: "ONNX export of mosiAfrica/poultry-disease-mobilenetv2 (MIT). Classes: Coccidiosis, Healthy, Newcastle, Salmonella."
+          files: poultry_disease_mobilenetv2.onnx
