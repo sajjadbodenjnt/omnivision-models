@@ -1,5 +1,10 @@
 name: Prompt-to-Video Coding Engine
 on:
+  push:
+    branches: [master, main]
+    paths:
+      - '.github/workflows/coded-video-engine.yml'
+      - 'engine/**'
   workflow_dispatch:
     inputs:
       prompt:
