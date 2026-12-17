@@ -2,13 +2,14 @@
 
 A GitHub-controlled video generation workflow that calls a public Hugging Face Gradio Space.
 
-## Generate a video
-1. Open the **Actions** tab.
+## Send an idea to generate
+The easiest way is to tell the project owner (ChatGPT) the scene you want. The prompt is saved as `video_prompt.txt`; pushing that file automatically starts **Generate AI village video**.
+
+You can also run it manually:
+1. Open **Actions**.
 2. Select **Generate AI village video**.
-3. Press **Run workflow**.
-4. Paste your scene description into **prompt**. English scene descriptions are usually more reliable.
-5. Press **Run workflow** and wait for the job to finish.
-6. Open the completed run and download the **omnivision-generated-video** artifact. It contains `video.mp4`.
+3. Press **Run workflow** and enter a prompt.
+4. Open the completed run and download the **omnivision-generated-video** artifact. It contains `video.mp4`.
 
 ## How it works
 - GitHub Actions receives the prompt and calls the public Space `multimodalart/self-forcing`.
