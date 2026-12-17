@@ -1,0 +1,25 @@
+name: Inspect hosted video model
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+    paths:
+      - ".github/workflows/inspect-video-model.yml"
+      - "scripts/inspect_space.py"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install client
+        run: python -m pip install --upgrade gradio_client
+      - name: Inspect public Wan video Space
+        run: python scripts/inspect_space.py
