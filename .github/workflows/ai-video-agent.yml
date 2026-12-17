@@ -1,0 +1,54 @@
+name: AI Video Generation Agent (Hosted Inference)
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Describe the video you want"
+        required: true
+        type: string
+        default: "Photorealistic live-action Bengali educational documentary. In a real hobby workshop, an adult instructor demonstrates a small civilian non-weaponized quadcopter on a workbench, showing its guarded propellers, frame, battery compartment and controller. Cut to a supervised indoor safety cage where the drone makes a slow stable hover. Natural human gestures, realistic hand movement, believable drone motion, documentary camera movement, natural lighting, consistent subject, no on-screen text. Bengali narration is not required in this generation."
+      model:
+        description: "Hosted text-to-video model"
+        required: true
+        type: choice
+        options:
+          - Wan-AI/Wan2.2-TI2V-5B
+        default: Wan-AI/Wan2.2-TI2V-5B
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show free GitHub runner resources
+        run: |
+          nproc
+          free -h
+          df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install agent dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "huggingface_hub>=0.27,<1"
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Generate video through hosted inference provider
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          VIDEO_PROMPT: ${{ inputs.prompt }}
+          VIDEO_MODEL: ${{ inputs.model }}
+        run: python scripts/run_video_agent.py
+      - name: Upload validated MP4 and storyboard
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-video-agent-output
+          path: |
+            output/ai-video-agent.mp4
+            output/storyboard.json
+          if-no-files-found: error
+          retention-days: 7
