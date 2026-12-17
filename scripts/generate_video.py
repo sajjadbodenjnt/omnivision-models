@@ -1,6 +1,6 @@
 """Generate a video through the public Hugging Face Gradio Space.
 
-The actual model runs on the Space's hosted compute, not on the GitHub runner.
+The model runs on the Space's hosted compute, not on the GitHub runner.
 The public Space may queue, sleep, change API, or enforce shared free quotas.
 """
 import os
@@ -13,12 +13,12 @@ from gradio_client import Client
 SPACE = "multimodalart/self-forcing"
 API = "/video_generation_handler_streaming"
 OUT = Path("output/video.mp4")
+PROMPT_FILE = Path("video_prompt.txt")
 
 
 def find_video(value):
     """Find a video path/URL in Gradio's nested return value."""
     if isinstance(value, dict):
-        # Gradio VideoData commonly has a filepath in 'video' or 'path'.
         for key in ("video", "path", "url"):
             if key in value:
                 found = find_video(value[key])
@@ -40,8 +40,10 @@ def find_video(value):
 
 def main():
     prompt = os.environ.get("VIDEO_PROMPT", "").strip()
+    if not prompt and PROMPT_FILE.is_file():
+        prompt = PROMPT_FILE.read_text(encoding="utf-8").strip()
     if not prompt:
-        raise SystemExit("VIDEO_PROMPT is empty. Supply a scene description in Actions.")
+        raise SystemExit("No prompt supplied. Add your scene description to video_prompt.txt.")
     fps = float(os.environ.get("VIDEO_FPS", "15"))
     seed = float(os.environ.get("VIDEO_SEED", "-1"))
     if not 1 <= fps <= 30:
@@ -50,14 +52,8 @@ def main():
     print(f"Connecting to {SPACE}")
     client = Client(SPACE, verbose=True)
     print(f"Submitting generation request at {fps:g} FPS (seed={seed:g})")
-    result = client.predict(
-        prompt=prompt,
-        seed=seed,
-        fps=fps,
-        api_name=API,
-    )
+    result = client.predict(prompt=prompt, seed=seed, fps=fps, api_name=API)
     print("Generation response received.")
-    print("Response type:", type(result).__name__)
 
     candidate = find_video(result)
     if not candidate:
