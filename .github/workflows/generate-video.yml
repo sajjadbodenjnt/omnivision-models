@@ -4,7 +4,7 @@ on:
     inputs:
       prompt:
         description: "Describe the video scene (English prompts usually work best)"
-        required: true
+        required: false
         type: string
       fps:
         description: "Playback frame rate"
@@ -16,6 +16,12 @@ on:
         required: false
         default: "-1"
         type: string
+  push:
+    branches: [master, main]
+    paths:
+      - "video_prompt.txt"
+      - ".github/workflows/generate-video.yml"
+      - "scripts/generate_video.py"
 permissions:
   contents: read
 jobs:
@@ -33,9 +39,9 @@ jobs:
         run: python -m pip install --upgrade gradio_client
       - name: Generate video on hosted Hugging Face GPU Space
         env:
-          VIDEO_PROMPT: ${{ inputs.prompt }}
-          VIDEO_FPS: ${{ inputs.fps }}
-          VIDEO_SEED: ${{ inputs.seed }}
+          VIDEO_PROMPT: ${{ inputs.prompt || '' }}
+          VIDEO_FPS: ${{ inputs.fps || '15' }}
+          VIDEO_SEED: ${{ inputs.seed || '-1' }}
         run: python scripts/generate_video.py
       - name: Upload generated MP4
         uses: actions/upload-artifact@v4
