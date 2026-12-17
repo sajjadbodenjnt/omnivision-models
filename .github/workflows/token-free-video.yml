@@ -1,5 +1,10 @@
 name: Token-Free Public AI Video Generator
 on:
+  push:
+    branches: [master, main]
+    paths:
+      - '.github/workflows/token-free-video.yml'
+      - 'scripts/run_public_model_cpu.py'
   workflow_dispatch:
     inputs:
       prompt:
@@ -32,7 +37,7 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Generate with public model (no token)
         env:
-          VIDEO_PROMPT: ${{ inputs.prompt }}
+          VIDEO_PROMPT: ${{ inputs.prompt || 'Photorealistic live-action documentary in a real hobby workshop. An adult instructor demonstrates a small civilian non-weaponized quadcopter on a workbench, showing guarded propellers, frame, battery compartment and controller. Cut to a supervised indoor safety cage where the drone makes a slow stable hover. Natural human gestures, realistic movement, documentary camera work, natural lighting. Educational and safety-focused; no weapons, harmful payloads, attack, targeting, object striking, covert surveillance, or dangerous autonomous flight.' }}
           HF_HUB_DISABLE_TELEMETRY: "1"
         run: python scripts/run_public_model_cpu.py
       - name: Upload MP4 and report
