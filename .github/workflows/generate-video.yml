@@ -20,8 +20,6 @@ on:
     branches: [master, main]
     paths:
       - "video_prompt.txt"
-      - ".github/workflows/generate-video.yml"
-      - "scripts/generate_video.py"
 permissions:
   contents: read
 jobs:
