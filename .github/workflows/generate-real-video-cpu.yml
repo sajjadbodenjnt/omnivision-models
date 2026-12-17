@@ -1,0 +1,73 @@
+name: Generate Real AI Drone Video (CPU Model)
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Prompt for the real video model"
+        required: false
+        type: string
+        default: "Photorealistic live-action documentary footage of a civilian hobbyist in a real workshop demonstrating a small non-weaponized quadcopter, then a slow safe hover inside an indoor protective net. Real human hands, authentic components, natural camera movement and realistic lighting. No weapons, payloads, attack, targeting, surveillance, evasion, or dangerous autonomous flight."
+  push:
+    branches: [master, main]
+    paths:
+      - "scripts/generate_real_video_cpu.py"
+      - ".github/workflows/generate-real-video-cpu.yml"
+      - "video_prompt.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner resources
+        run: |
+          echo "CPU:"
+          nproc
+          echo "Memory:"
+          free -h
+          echo "Disk:"
+          df -h /
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install video model dependencies
+        run: |
+          python -m pip install diffusers==0.31.0 transformers==4.44.2 accelerate==0.34.2 safetensors imageio[ffmpeg] sentencepiece ftfy
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Run open-source text-to-video model on CPU
+        env:
+          VIDEO_PROMPT: ${{ github.event.inputs.prompt }}
+          HF_HOME: ${{ runner.temp }}/huggingface
+          TRANSFORMERS_OFFLINE: "0"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        run: |
+          if [ -z "$VIDEO_PROMPT" ]; then
+            export VIDEO_PROMPT="$(cat video_prompt.txt)"
+          fi
+          python scripts/generate_real_video_cpu.py
+
+      - name: Upload real AI-generated MP4
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ai-drone-video
+          path: output/real-ai-drone-video.mp4
+          if-no-files-found: error
+          retention-days: 7
